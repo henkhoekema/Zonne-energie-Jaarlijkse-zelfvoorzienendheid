@@ -1,0 +1,89 @@
+- id: 'zelfvoorzienend_counter_net'
+  alias: Solar - Zelfvoorzienend ten opzichte van het net
+  initial_state: true
+  description: >
+    Verhoogt de jaarlijkse teller wanneer de dagelijkse teruglevering
+    groter is dan de dagelijkse netafname.
+  triggers:
+    - trigger: time
+      at: "23:55:00"
+  conditions:
+    - condition: numeric_state
+      entity_id: sensor.dagelijkse_netto_teruglevering
+      above: 0
+  actions:
+    - action: counter.increment
+      target:
+        entity_id: counter.zelfvoorzienend_huidig_jaar
+  trace:
+    stored_traces: 10
+  mode: single
+
+
+- id: 'reset_counter_zelfvoorzienend_jaar'
+  alias: Reset counter zelfvoorzienend jaar
+  initial_state: true
+  description: Reset de jaarlijkse teller op 1 januari.
+  triggers:
+    - trigger: time
+      at: "00:00:00"
+  conditions:
+    - condition: template
+      value_template: "{{ now().month == 1 and now().day == 1 }}"
+  actions:
+    - action: counter.reset
+      target:
+        entity_id: counter.zelfvoorzienend_huidig_jaar
+  trace:
+    stored_traces: 10
+  mode: single
+
+
+# Zelfvoorzienend ten opzichte van het huishoudelijk energieverbruik
+- id: 'zelfvoorzienend_counter_verbruik'
+  alias: Solar - Zelfvoorzienend ten opzichte van verbruik
+  initial_state: true
+  description: >
+    Verhoogt de jaarlijkse teller wanneer de dagelijkse zonneproductie
+    groter is dan het dagelijkse huishoudelijk energieverbruik.
+  triggers:
+    - trigger: time
+      at: "23:55:00"
+  conditions:
+    - condition: template
+      value_template: >
+        {{ is_number(states('sensor.solax_yield_today'))
+           and is_number(states('sensor.energie_verbruik_vandaag'))
+           and states('sensor.solax_yield_today') | float(0)
+           > states('sensor.energie_verbruik_vandaag') | float(0) }}
+  actions:
+    - action: counter.increment
+      target:
+        entity_id: counter.zelfvoorzienend_verbruik_huidig_jaar
+  trace:
+    stored_traces: 10
+  mode: single
+
+
+- id: 'reset_zelfvoorzienend_counter_verbruik_huidig_jaar'
+  alias: Reset zelfvoorzienend counter verbruik huidig jaar
+  initial_state: true
+  description: Reset de jaarlijkse verbruiksteller op 1 januari.
+  triggers:
+    - trigger: time
+      at: "00:00:00"
+  conditions:
+    - condition: template
+      value_template: "{{ now().month == 1 and now().day == 1 }}"
+  actions:
+    - action: counter.reset
+      target:
+        entity_id: counter.zelfvoorzienend_verbruik_huidig_jaar
+  trace:
+    stored_traces: 10
+  mode: single
+
+
+
+
+  

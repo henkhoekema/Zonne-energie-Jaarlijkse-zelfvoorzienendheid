@@ -1,0 +1,62 @@
+type: vertical-stack
+cards:
+  # Zelfvoorzienend ten opzichte van het elektriciteitsnet
+  - type: horizontal-stack
+    cards:
+      - type: custom:mushroom-template-card
+        primary: "{{ states('counter.zelfvoorzienend_huidig_jaar') }} dagen"
+        secondary: >
+          {{ states('sensor.zelfvoorzienend_percentage_net') }}% van dit jaar
+        icon: mdi:transmission-tower
+        icon_color: green
+        layout: vertical
+        fill_container: true
+
+      - type: custom:mushroom-template-card
+        primary: >
+          {{ states('sensor.dagelijkse_netto_teruglevering') }} kWh
+        secondary: Netto teruglevering vandaag
+        icon: mdi:solar-power
+        icon_color: green
+        layout: vertical
+        fill_container: true
+
+  - type: custom:mushroom-chips-card
+    chips:
+      - type: template
+        content: Meer teruggeleverd dan afgenomen van het net.
+      - type: template
+        content: "Sinds 1 januari {{ now().year }}"
+
+  # Zelfvoorzienend ten opzichte van huishoudelijk verbruik
+  - type: horizontal-stack
+    cards:
+      - type: custom:mushroom-template-card
+        primary: >
+          {{ states('counter.zelfvoorzienend_verbruik_huidig_jaar') }} dagen
+        secondary: >
+          {{ states('sensor.zelfvoorzienend_percentage_verbruik') }}% van dit jaar
+        icon: mdi:home-lightning-bolt
+        icon_color: green
+        layout: vertical
+        fill_container: true
+
+      - type: custom:mushroom-template-card
+        primary: >
+          {{ states('sensor.solax_yield_today') }} kWh
+        secondary: Zonne-energie vandaag
+        icon: mdi:solar-power-variant
+        icon_color: amber
+        layout: vertical
+        fill_container: true
+
+  - type: custom:mushroom-chips-card
+    chips:
+      - type: template
+        content: Meer opgewekt dan het huis heeft verbruikt.
+      - type: template
+        content: "Sinds 1 januari {{ now().year }}"
+
+
+
+

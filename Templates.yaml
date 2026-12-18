@@ -1,0 +1,92 @@
+# Als je het totale woningverbruik wilt berekenen
+# Dan moet je ook de dagelijkse netafname optellen:
+#   Totaal verbruik = Zonneopbrengst - Teruglevering + Netafname
+# deze berekening veronderstelt dat je geen thuisaccu hebt en dat de 
+# Solax-dagopbrengst en P1-dagtotalen dezelfde daggrenzen hanteren.
+  - sensor:
+      - name: Energie verbruik vandaag
+        unique_id: energie_verbruik_vandaag
+        state: >-
+          {% set a = states('sensor.solax_yield_today') | float(0) %}
+          {% set b = states('sensor.dagelijkse_export_dal') | float(0) %}
+          {% set c = states('sensor.dagelijkse_export_normaal') | float(0) %}
+          {% set d = states('sensor.dagelijkse_import_dal') | float(0) %}
+          {% set e = states('sensor.dagelijkse_import_normaal') | float(0) %}
+          {{ (a - b - c + d + e) | round(2) }}
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total
+
+  
+  - sensor:
+      - name: "Dagelijkse netafname totaal"
+        unique_id: dagelijkse_netafname_totaal
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: measurement
+        icon: mdi:transmission-tower-import
+        state: >
+          {{
+            (
+              states('sensor.dagelijkse_import_dal') | float(0) +
+              states('sensor.dagelijkse_import_normaal') | float(0)
+            ) | round(3)
+          }}
+
+
+  - sensor:
+      - name: "Dagelijkse teruglevering totaal"
+        unique_id: dagelijkse_teruglevering_totaal
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: measurement
+        icon: mdi:transmission-tower-export
+        state: >
+          {{
+            (
+              states('sensor.dagelijkse_export_dal') | float(0) +
+              states('sensor.dagelijkse_export_normaal') | float(0)
+            ) | round(3)
+          }}
+
+
+  - sensor:
+      - name: "Dagelijkse netto teruglevering"
+        unique_id: dagelijkse_netto_teruglevering
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: measurement
+        icon: mdi:solar-power
+        state: >
+          {{
+            (
+              states('sensor.dagelijkse_teruglevering_totaal') | float(0) -
+              states('sensor.dagelijkse_netafname_totaal') | float(0)
+            ) | round(3)
+          }}
+
+
+  - sensor:
+      - name: "Zelfvoorzienend percentage net"
+        unique_id: zelfvoorzienend_percentage_net
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:transmission-tower
+        state: >
+          {% set dagen = now().timetuple().tm_yday %}
+          {% set teller = states('counter.zelfvoorzienend_huidig_jaar') | int(0) %}
+          {{ (teller / dagen * 100) | round(1) if dagen > 0 else 0 }}
+
+  - sensor:
+      - name: "Zelfvoorzienend percentage verbruik"
+        unique_id: zelfvoorzienend_percentage_verbruik
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:home-lightning-bolt
+        state: >
+          {% set dagen = now().timetuple().tm_yday %}
+          {% set teller = states('counter.zelfvoorzienend_verbruik_huidig_jaar') | int(0) %}
+          {{ (teller / dagen * 100) | round(1) if dagen > 0 else 0 }}
+
+
+  
